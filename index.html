@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<title>For Nikita — Forever</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=Italiana&family=Cormorant+Unicase:wght@500;700&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* ============ CORE TOKENS ============ */
+  :root{
+    --ink: #0c0405;
+    --wine: #4a0d14;
+    --maroon: #6b1320;
+    --burgundy: #8b1e2b;
+    --rose-gold: #c9a978;
+    --gold: #d4a574;
+    --gold-bright: #e8c896;
+    --champagne: #f4e4c1;
+    --ivory: #f8f1e4;
+    --blush: #f3d9d2;
+    --shadow-deep: rgba(12, 4, 5, 0.6);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html, body{
+    background: var(--ink);
+    color: var(--ivory);
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  body{ min-height: 100vh; }
+
+  /* ============ CUSTOM CURSOR ============ */
+  .cursor-dot, .cursor-ring{
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: opacity .3s ease;
+  }
+  .cursor-dot{
+    width: 6px; height: 6px; background: var(--gold);
+    border-radius: 50%;
+    transition: transform .15s ease, background .3s ease;
+  }
+  .cursor-ring{
+    width: 36px; height: 36px;
+    border: 1px solid rgba(212, 165, 116, 0.5);
+    border-radius: 50%;
+    transition: transform .35s cubic-bezier(.22,.61,.36,1), width .3s ease, height .3s ease, border-color .3s ease;
+  }
+  .cursor-ring.expand{ width: 70px; height: 70px; border-color: var(--gold); }
+
+  /* ============ SHARED ============ */
+  .display{
+    font-family: 'Italiana', serif;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+  .serif-italic{ font-style: italic; font-weight: 300; }
+  .micro{
+    font-family: 'JetBrains Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.4em;
+    font-size: 10px;
+    font-weight: 300;
+  }
+  .gold{ color: var(--gold); }
+  .gold-grad{
+    background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 40%, var(--rose-gold) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ============ NOISE & GRAIN ============ */
+  .grain{
+    position: fixed; inset: 0; pointer-events: none; z-index: 9000;
+    opacity: 0.06; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.6'/></svg>");
+  }
+
+  /* ============ PROGRESS BAR ============ */
+  .progress{
+    position: fixed; left: 0; bottom: 0; height: 2px; width: 100%;
+    background: rgba(212, 165, 116, 0.08); z-index: 8000;
+  }
+  .progress-fill{
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, transparent, var(--gold) 20%, var(--gold-bright) 50%, var(--gold) 80%, transparent);
+    transition: width .12s linear;
+  }
+
+  /* ============ PORTAL CURTAIN (Layer 2) ============ */
+  .scroll-driver{
+    position: relative;
+    height: 320vh; /* drives portal scroll */
+  }
+  .portal-stage{
+    position: sticky; top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: 2000; overflow: hidden;
+    transition: opacity .6s ease;
+  }
+  .portal-stage svg{ width:100%; height:100%; display:block; }
+  .portal-stage.gone{ opacity: 0; pointer-events: none; }
+
+  /* Intro UI overlay */
+  .intro-ui{
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: 4vh 5vw; z-index: 10;
+    transition: opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1);
+    pointer-events: none;
+  }
+  .top-row{
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    color: var(--gold);
+  }
+  .ornament{ display: flex; align-items: center; gap: 14px; }
+  .ornament .line{ width: 60px; height: 1px; background: var(--gold); opacity: .6; }
+  .ornament .diamond{ width: 6px; height: 6px; background: var(--gold); transform: rotate(45deg); }
+
+  .center-cue{
+    text-align: center; color: var(--ivory);
+  }
+  .center-cue .eyebrow{ color: var(--gold); margin-bottom: 22px; }
+  .center-cue h2{
+    font-family: 'Italiana', serif;
+    font-size: clamp(28px, 4vw, 48px);
+    line-height: 1.15;
+    color: var(--ivory);
+    margin-bottom: 8px;
+  }
+  .center-cue .sub{
+    font-style: italic; color: var(--gold); font-size: 18px; opacity: .85;
+  }
+
+  .bottom-row{
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    color: var(--gold);
+  }
+  .mouse{
+    width: 22px; height: 36px; border: 1px solid var(--gold);
+    border-radius: 12px; position: relative;
+  }
+  .mouse::before{
+    content:''; position:absolute; left:50%; top:8px; transform: translateX(-50%);
+    width: 2px; height: 6px; background: var(--gold); border-radius: 2px;
+    animation: bounce 2s ease infinite;
+  }
+  @keyframes bounce{
+    0%, 100%{ transform: translate(-50%, 0); opacity: 1; }
+    50%{ transform: translate(-50%, 8px); opacity: 0.4; }
+  }
+
+  /* ============ MUSIC PLAYER ============ */
+  .music-toggle{
+    position: fixed; top: 24px; right: 24px; z-index: 8500;
+    width: 52px; height: 52px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(74, 13, 20, 0.9), rgba(12, 4, 5, 0.95));
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(212, 165, 116, 0.4);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: var(--gold);
+    box-shadow: 0 10px 30px -8px rgba(0,0,0,0.6);
+    transition: all .4s cubic-bezier(.22,.61,.36,1);
+  }
+  .music-toggle:hover{
+    border-color: var(--gold);
+    box-shadow: 0 12px 40px -8px rgba(212, 165, 116, 0.4);
+    transform: scale(1.05);
+  }
+  .music-toggle svg{ width: 22px; height: 22px; transition: opacity .3s ease; }
+  .music-toggle .icon-play{ display: block; }
+  .music-toggle .icon-pause{ display: none; }
+  .music-toggle.playing .icon-play{ display: none; }
+  .music-toggle.playing .icon-pause{ display: block; }
+  .music-toggle.playing{
+    border-color: var(--gold);
+    animation: musicPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes musicPulse{
+    0%, 100%{ box-shadow: 0 0 0 0 rgba(212, 165, 116, 0.4); }
+    50%{ box-shadow: 0 0 0 12px rgba(212, 165, 116, 0); }
+  }
+  /* Sound waves animation around the button when playing */
+  .music-toggle .wave-ring{
+    position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px solid var(--gold); opacity: 0;
+    pointer-events: none;
+  }
+  .music-toggle.playing .wave-ring{
+    animation: waveRing 2s cubic-bezier(.22,.61,.36,1) infinite;
+  }
+  .music-toggle.playing .wave-ring:nth-child(2){ animation-delay: .6s; }
+  .music-toggle.playing .wave-ring:nth-child(3){ animation-delay: 1.2s; }
+  @keyframes waveRing{
+    0%{ opacity: .6; transform: scale(1); }
+    100%{ opacity: 0; transform: scale(1.6); }
+  }
+  /* Tooltip on first load */
+  .music-tooltip{
+    position: fixed; top: 90px; right: 24px; z-index: 8499;
+    background: var(--ink); border: 1px solid var(--gold);
+    padding: 12px 18px; border-radius: 4px;
+    color: var(--ivory); font-family: 'Italiana', serif; font-style: italic;
+    font-size: 14px; max-width: 200px;
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.8);
+    opacity: 0; transform: translateY(-10px);
+    transition: opacity .6s ease, transform .6s ease;
+    pointer-events: none;
+  }
+  .music-tooltip.show{ opacity: 1; transform: translateY(0); }
+  .music-tooltip::before{
+    content: ''; position: absolute; top: -6px; right: 22px;
+    width: 10px; height: 10px; background: var(--ink);
+    border-top: 1px solid var(--gold); border-left: 1px solid var(--gold);
+    transform: rotate(45deg);
+  }
+  @media (max-width: 880px){
+    .music-toggle{ width: 46px; height: 46px; top: 16px; right: 16px; }
+    .music-toggle svg{ width: 18px; height: 18px; }
+    .music-tooltip{ top: 72px; right: 16px; font-size: 13px; max-width: 180px; }
+  }
+
+  /* ============ HIDDEN PAGE (Layer 1) ============ */
+  .hidden-page{
+    position: relative; z-index: 1;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(139, 30, 43, 0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 30%, rgba(74, 13, 20, 0.5) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 100%, rgba(107, 19, 32, 0.3) 0%, transparent 50%),
+      var(--ink);
+  }
+
+  /* Decorative ornaments */
+  .corner-ornament{
+    position: absolute; width: 80px; height: 80px; opacity: .35;
+    pointer-events: none;
+  }
+  .corner-ornament.tl{ top: 24px; left: 24px; }
+  .corner-ornament.tr{ top: 24px; right: 24px; transform: scaleX(-1); }
+  .corner-ornament.bl{ bottom: 24px; left: 24px; transform: scaleY(-1); }
+  .corner-ornament.br{ bottom: 24px; right: 24px; transform: scale(-1,-1); }
+
+  /* ============ SECTION 1 — HERO REVEAL ============ */
+  .reveal-hero{
+    min-height: 100vh; padding: 80px 6vw 120px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+    align-items: center; position: relative;
+  }
+  .reveal-hero::before{
+    content:''; position: absolute; top: 30%; right: 10%;
+    width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212, 165, 116, 0.18), transparent 70%);
+    filter: blur(80px); pointer-events: none;
+  }
+  .reveal-hero::after{
+    content:''; position: absolute; bottom: 10%; left: -10%;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139, 30, 43, 0.4), transparent 70%);
+    filter: blur(100px); pointer-events: none;
+  }
+
+  .reveal-left{ position: relative; z-index: 2; }
+  .reveal-left .eyebrow{ color: var(--gold); margin-bottom: 32px; display:flex; align-items:center; gap: 14px;}
+  .reveal-left .eyebrow .line{ width: 40px; height: 1px; background: var(--gold);}
+  .reveal-left h1{
+    font-family: 'Italiana', serif;
+    font-size: clamp(52px, 7vw, 112px);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    margin-bottom: 28px;
+  }
+  .reveal-left h1 .line2{ font-style: italic; color: var(--gold); display:block; }
+  .reveal-left p.lead{
+    font-size: 20px; line-height: 1.6; color: rgba(248, 241, 228, 0.75);
+    max-width: 480px; margin-bottom: 40px; font-weight: 300;
+  }
+  .reveal-left p.lead em{ color: var(--gold); font-style: italic; }
+
+  .btn-row{ display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+  .btn{
+    padding: 16px 32px; border-radius: 999px; cursor: none;
+    font-family: 'Cormorant Garamond', serif; font-size: 15px;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    transition: all .4s cubic-bezier(.22,.61,.36,1);
+    border: 1px solid transparent; background: transparent; color: inherit;
+    position: relative; overflow: hidden;
+  }
+  .btn-gold{
+    background: var(--gold); color: var(--wine); border-color: var(--gold);
+    font-weight: 600;
+  }
+  .btn-gold:hover{ background: var(--gold-bright); transform: translateY(-2px); box-shadow: 0 20px 40px -10px rgba(212, 165, 116, 0.4); }
+  .btn-ghost{
+    border-color: rgba(212, 165, 116, 0.4); color: var(--gold);
+  }
+  .btn-ghost:hover{ border-color: var(--gold); background: rgba(212, 165, 116, 0.08); }
+
+  /* Right column — frame portrait */
+  .reveal-right{ position: relative; z-index: 2; }
+  .frame-card{
+    position: relative;
+    aspect-ratio: 4/5;
+    background: linear-gradient(135deg, rgba(248, 241, 228, 0.08), rgba(248, 241, 228, 0.02));
+    backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px);
+    border: 1px solid rgba(212, 165, 116, 0.25);
+    border-radius: 4px; padding: 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,0.6), inset 0 1px 0 rgba(248, 241, 228, 0.08);
+  }
+  .frame-inner{
+    flex: 1; border: 1px solid rgba(212, 165, 116, 0.3);
+    border-radius: 2px; position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at center, rgba(139, 30, 43, 0.4), rgba(12, 4, 5, 0.8));
+    display: flex; align-items: center; justify-content: center;
+  }
+  .frame-inner svg{ width: 75%; height: 75%; }
+  .frame-meta{
+    display: flex; justify-content: space-between; align-items: flex-end;
+    padding-top: 20px;
+  }
+  .frame-meta .lhs h3{
+    font-family: 'Italiana', serif; font-size: 28px; color: var(--ivory);
+    margin-bottom: 4px;
+  }
+  .frame-meta .lhs span{ color: var(--gold); font-style: italic; font-size: 14px; }
+  .frame-meta .rhs{ text-align: right; }
+  .frame-meta .rhs .num{
+    font-family: 'Italiana', serif; font-size: 36px; color: var(--gold); line-height: 1;
+  }
+
+  /* ============ SECTION 2 — STORY ============ */
+  .story{
+    padding: 160px 6vw; position: relative;
+  }
+  .story-header{
+    text-align: center; margin-bottom: 100px;
+  }
+  .story-header .eyebrow{
+    color: var(--gold); margin-bottom: 24px;
+    display: inline-flex; align-items: center; gap: 16px;
+  }
+  .story-header .eyebrow .line{ width: 60px; height: 1px; background: var(--gold);}
+  .story-header h2{
+    font-family: 'Italiana', serif;
+    font-size: clamp(48px, 6vw, 88px); line-height: 1; margin-bottom: 24px;
+  }
+  .story-header h2 em{ font-style: italic; color: var(--gold); }
+  .story-header p{
+    color: rgba(248, 241, 228, 0.6); max-width: 560px; margin: 0 auto;
+    font-size: 18px; line-height: 1.7;
+  }
+
+  .timeline{
+    max-width: 1100px; margin: 0 auto; position: relative;
+  }
+  .timeline::before{
+    content: ''; position: absolute; left: 50%; top: 0; bottom: 0;
+    width: 1px; background: linear-gradient(180deg, transparent, var(--gold) 20%, var(--gold) 80%, transparent);
+    opacity: 0.4;
+  }
+
+  .chapter{
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 60px;
+    align-items: center; margin-bottom: 120px; opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 1.2s cubic-bezier(.22,.61,.36,1), transform 1.2s cubic-bezier(.22,.61,.36,1);
+  }
+  .chapter.in{ opacity: 1; transform: translateY(0); }
+  .chapter:nth-child(even) .chapter-text{ order: 3; text-align: left; }
+  .chapter:nth-child(even) .chapter-art{ order: 1; }
+
+  .chapter-text{ text-align: right; }
+  .chapter:nth-child(even) .chapter-text{ text-align: left;}
+  .chapter-text .year{
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 0.4em; color: var(--gold); margin-bottom: 16px;
+  }
+  .chapter-text h3{
+    font-family: 'Italiana', serif; font-size: 42px; line-height: 1.05;
+    margin-bottom: 18px;
+  }
+  .chapter-text h3 em{ font-style: italic; color: var(--gold); }
+  .chapter-text p{
+    color: rgba(248, 241, 228, 0.7); line-height: 1.75; font-size: 17px;
+  }
+
+  .chapter-node{
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ink); position: relative; z-index: 2;
+    box-shadow: 0 0 0 8px var(--ink), 0 0 40px rgba(212, 165, 116, 0.3);
+  }
+  .chapter-node svg{ width: 26px; height: 26px; color: var(--gold); }
+
+  .chapter-art{
+    aspect-ratio: 1; max-width: 380px;
+    background: linear-gradient(135deg, rgba(139, 30, 43, 0.3), rgba(74, 13, 20, 0.6));
+    border: 1px solid rgba(212, 165, 116, 0.2);
+    border-radius: 2px; padding: 24px;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+  }
+  .chapter-art::before{
+    content:''; position:absolute; inset: 8px;
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    pointer-events: none;
+  }
+  .chapter-art svg{ width: 70%; height: 70%; }
+
+  /* ============ SECTION 3 — POEM ============ */
+  .poem-section{
+    padding: 160px 6vw; position: relative;
+    background: radial-gradient(ellipse at center, rgba(74, 13, 20, 0.5), transparent 70%);
+  }
+  .poem-wrap{
+    max-width: 760px; margin: 0 auto; text-align: center; position: relative;
+  }
+  .poem-wrap .ornament-top, .poem-wrap .ornament-bottom{
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+    color: var(--gold); margin-bottom: 40px;
+  }
+  .poem-wrap .ornament-bottom{ margin-top: 50px; margin-bottom: 0; }
+  .poem-wrap .ornament-top .line, .poem-wrap .ornament-bottom .line{
+    width: 80px; height: 1px; background: var(--gold); opacity: .5;
+  }
+  .poem-wrap .eyebrow{
+    color: var(--gold); margin-bottom: 24px; display:block;
+  }
+  .poem-wrap h2{
+    font-family: 'Italiana', serif; font-size: clamp(40px, 5vw, 68px);
+    margin-bottom: 60px; line-height: 1.05;
+  }
+  .poem-wrap h2 em{ font-style: italic; color: var(--gold); }
+
+  .poem-body{
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.9; font-weight: 300;
+    color: rgba(248, 241, 228, 0.92);
+  }
+  .poem-body .stanza{ margin-bottom: 28px; }
+  .poem-body .stanza:last-child{ margin-bottom: 0; }
+  .poem-body em{ color: var(--gold); font-style: italic; }
+  .poem-body .signature{
+    font-family: 'Italiana', serif; font-style: italic; font-size: 18px;
+    color: var(--gold); margin-top: 40px; letter-spacing: 0.05em;
+  }
+
+  /* ============ SECTION 4 — SCRATCH PROMISES ============ */
+  .scratch-section{
+    padding: 160px 6vw; position: relative;
+  }
+  .scratch-header{
+    text-align: center; margin-bottom: 80px;
+  }
+  .scratch-header .eyebrow{ color: var(--gold); display:inline-flex; align-items:center; gap: 16px; margin-bottom: 24px;}
+  .scratch-header .eyebrow .line{ width: 60px; height: 1px; background: var(--gold);}
+  .scratch-header h2{
+    font-family: 'Italiana', serif; font-size: clamp(44px, 5.5vw, 80px); line-height: 1;
+    margin-bottom: 20px;
+  }
+  .scratch-header h2 em{ font-style: italic; color: var(--gold); }
+  .scratch-header p{ color: rgba(248, 241, 228, 0.6); max-width: 540px; margin: 0 auto; font-size: 17px;}
+
+  .scratch-grid{
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .scratch-card{
+    aspect-ratio: 4/5; position: relative; border-radius: 4px; overflow: hidden;
+    background: linear-gradient(135deg, var(--maroon), var(--wine));
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
+    cursor: none;
+  }
+  .scratch-card .reveal-content{
+    position: absolute; inset: 0; padding: 32px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(160deg, #0c0405, #2a0810 60%, #4a0d14);
+    z-index: 1;
+    /* Hidden until revealed — fades + scales in */
+    opacity: 0; transform: scale(0.96);
+    transition: opacity .9s cubic-bezier(.22,.61,.36,1), transform .9s cubic-bezier(.22,.61,.36,1);
+  }
+  .scratch-card.revealed .reveal-content{
+    opacity: 1; transform: scale(1);
+  }
+  .scratch-card .reveal-content::before{
+    content:''; position: absolute; inset: 16px;
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    pointer-events: none;
+  }
+  .scratch-card .reveal-content .num{
+    font-family: 'Italiana', serif; font-size: 56px; color: var(--gold); line-height: 1;
+  }
+  .scratch-card .reveal-content .promise-title{
+    font-family: 'Italiana', serif; font-size: 26px; color: var(--ivory); margin-bottom: 12px; line-height: 1.1;
+  }
+  .scratch-card .reveal-content .promise-body{
+    font-size: 16px; color: rgba(248, 241, 228, 0.75); line-height: 1.6; font-style: italic;
+  }
+  .scratch-card .reveal-content .micro{ color: var(--gold); }
+
+  /* Cover layer — sits above content, contains both the label and the scratch canvas */
+  .scratch-cover{
+    position: absolute; inset: 0; z-index: 3;
+    transition: opacity .8s cubic-bezier(.22,.61,.36,1), transform .8s cubic-bezier(.22,.61,.36,1);
+    will-change: opacity, transform;
+  }
+  .scratch-card.revealed .scratch-cover{
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale(1.05);
+  }
+  .scratch-canvas{
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    cursor: none; z-index: 2;
+    touch-action: none; /* allow scratching without scroll on desktop */
+  }
+  .scratch-overlay-label{
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; z-index: 1;
+    color: rgba(248, 241, 228, 0.95); pointer-events: none;
+    text-align: center; gap: 12px; padding: 20px;
+  }
+  /* When card is revealed, FORCE-hide overlay label even if scratch state is weird */
+  .scratch-card.revealed .scratch-overlay-label{
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+  .scratch-overlay-label .micro{ color: var(--gold); }
+  .scratch-overlay-label .icon{
+    width: 48px; height: 48px; color: var(--gold-bright); margin-bottom: 8px;
+  }
+  .scratch-overlay-label h4{
+    font-family: 'Italiana', serif; font-size: 28px; color: var(--ivory);
+  }
+  .scratch-overlay-label .hint{
+    font-size: 12px; color: rgba(248, 241, 228, 0.55);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* ============ HIDDEN MESSAGES ============ */
+  .hidden-msg{
+    position: absolute; cursor: none; z-index: 50;
+    width: 24px; height: 24px;
+  }
+  .hidden-msg .heart{
+    width: 100%; height: 100%; color: var(--gold);
+    animation: pulse-heart 2s ease infinite;
+    filter: drop-shadow(0 0 12px rgba(212, 165, 116, 0.6));
+  }
+  @keyframes pulse-heart{
+    0%, 100%{ transform: scale(1); opacity: .7; }
+    50%{ transform: scale(1.15); opacity: 1; }
+  }
+  .hidden-msg .tooltip{
+    position: absolute; bottom: 130%; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--ink); border: 1px solid var(--gold);
+    padding: 14px 20px; border-radius: 2px;
+    font-family: 'Italiana', serif; font-style: italic;
+    color: var(--ivory); font-size: 16px; white-space: nowrap;
+    opacity: 0; pointer-events: none;
+    transition: all .4s cubic-bezier(.22,.61,.36,1);
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.8);
+  }
+  .hidden-msg .tooltip::before{ content:'❝ '; color: var(--gold); }
+  .hidden-msg .tooltip::after{ content:' ❞'; color: var(--gold); }
+  .hidden-msg:hover .tooltip,
+  .hidden-msg.active .tooltip{ opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ============ FINAL PROPOSAL ============ */
+  .proposal{
+    min-height: 100vh; padding: 120px 6vw;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(139, 30, 43, 0.4), var(--ink) 70%);
+    position: relative; overflow: hidden;
+  }
+  .proposal::before, .proposal::after{
+    content:''; position: absolute; border-radius: 50%; pointer-events: none;
+  }
+  .proposal::before{
+    width: 700px; height: 700px; top: -10%; left: -10%;
+    background: radial-gradient(circle, rgba(212, 165, 116, 0.15), transparent 60%);
+    filter: blur(80px);
+  }
+  .proposal::after{
+    width: 800px; height: 800px; bottom: -20%; right: -15%;
+    background: radial-gradient(circle, rgba(139, 30, 43, 0.5), transparent 60%);
+    filter: blur(100px);
+  }
+
+  .proposal-card{
+    max-width: 800px; width: 100%; text-align: center; position: relative; z-index: 2;
+    padding: 80px 60px;
+    background: linear-gradient(135deg, rgba(248, 241, 228, 0.05), rgba(248, 241, 228, 0.01));
+    backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+    border: 1px solid rgba(212, 165, 116, 0.3);
+    border-radius: 4px;
+    box-shadow: 0 60px 120px -30px rgba(0,0,0,0.8), inset 0 1px 0 rgba(248, 241, 228, 0.06);
+  }
+  .proposal-card::before{
+    content:''; position: absolute; inset: 16px;
+    border: 1px solid rgba(212, 165, 116, 0.2);
+    pointer-events: none; border-radius: 2px;
+  }
+  .proposal-card .ring-art{
+    width: 90px; height: 90px; margin: 0 auto 32px; color: var(--gold);
+  }
+  .proposal-card .eyebrow{ color: var(--gold); margin-bottom: 24px; }
+  .proposal-card h2{
+    font-family: 'Italiana', serif; font-size: clamp(48px, 7vw, 96px);
+    line-height: 1; margin-bottom: 28px;
+  }
+  .proposal-card h2 em{ font-style: italic; color: var(--gold); }
+  .proposal-card .question{
+    font-family: 'Italiana', serif; font-style: italic;
+    font-size: clamp(28px, 3.5vw, 44px);
+    color: var(--gold); margin-bottom: 36px; line-height: 1.2;
+  }
+  .proposal-card p{
+    color: rgba(248, 241, 228, 0.78); font-size: 18px;
+    line-height: 1.75; max-width: 560px; margin: 0 auto 40px;
+  }
+
+  .answer-buttons{
+    display: flex; gap: 20px; justify-content: center; align-items: center; flex-wrap: wrap;
+  }
+  .btn-yes{
+    background: var(--gold); color: var(--wine);
+    padding: 22px 60px; border-radius: 999px; cursor: none;
+    font-family: 'Italiana', serif; font-size: 22px;
+    letter-spacing: 0.2em; text-transform: uppercase; font-weight: 700;
+    border: 1px solid var(--gold);
+    transition: all .4s cubic-bezier(.22,.61,.36,1);
+    box-shadow: 0 20px 50px -10px rgba(212, 165, 116, 0.5);
+    position: relative; overflow: hidden;
+  }
+  .btn-yes:hover{
+    background: var(--gold-bright);
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 30px 60px -10px rgba(212, 165, 116, 0.7);
+  }
+  .btn-no{
+    background: transparent; color: rgba(248, 241, 228, 0.4);
+    padding: 22px 40px; border-radius: 999px; cursor: none;
+    font-family: 'Cormorant Garamond', serif; font-size: 16px;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    border: 1px solid rgba(248, 241, 228, 0.15);
+    transition: all .4s cubic-bezier(.22,.61,.36,1);
+    position: relative;
+  }
+
+  /* ============ YES OVERLAY ============ */
+  .yes-overlay{
+    position: fixed; inset: 0; z-index: 9500;
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1s cubic-bezier(.22,.61,.36,1);
+  }
+  .yes-overlay.show{ opacity: 1; pointer-events: auto; }
+  .yes-overlay-inner{
+    text-align: center; transform: scale(.92);
+    transition: transform 1.2s cubic-bezier(.22,.61,.36,1);
+  }
+  .yes-overlay.show .yes-overlay-inner{ transform: scale(1); }
+  .yes-overlay h1{
+    font-family: 'Italiana', serif;
+    font-size: clamp(80px, 14vw, 220px);
+    line-height: 0.9; margin-bottom: 32px;
+  }
+  .yes-overlay h1 em{ font-style: italic; color: var(--gold); }
+  .yes-overlay .heartrate{
+    color: var(--gold); font-style: italic;
+    font-family: 'Italiana', serif; font-size: 28px;
+  }
+  .yes-overlay .reset{
+    margin-top: 40px; cursor: none;
+    background: transparent; border: 1px solid rgba(212, 165, 116, 0.4);
+    color: var(--gold); padding: 14px 32px; border-radius: 999px;
+    font-family: 'Cormorant Garamond', serif; font-size: 14px;
+    letter-spacing: 0.3em; text-transform: uppercase;
+  }
+
+  /* ============ FOOTER ============ */
+  .signoff{
+    padding: 100px 6vw 80px; text-align: center;
+    border-top: 1px solid rgba(212, 165, 116, 0.15);
+  }
+  .signoff .ornament{ display:inline-flex; margin-bottom: 30px; }
+  .signoff p{
+    font-family: 'Italiana', serif; font-style: italic;
+    font-size: 22px; color: var(--gold); margin-bottom: 8px;
+  }
+  .signoff .micro{ color: rgba(248, 241, 228, 0.4); }
+
+  /* ============ RESPONSIVE — TABLET ============ */
+  @media (max-width: 1024px){
+    .reveal-hero{ gap: 40px; }
+    .timeline::before{ left: 50%; }
+    .chapter{ gap: 30px; }
+    .scratch-grid{ grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  }
+
+  /* ============ RESPONSIVE — MOBILE ============ */
+  @media (max-width: 880px){
+    /* Native cursor on touch devices */
+    html, body{ cursor: auto; }
+    .cursor-dot, .cursor-ring{ display: none; }
+    .btn, .scratch-card, .scratch-canvas, .btn-yes, .btn-no, .reset,
+    .hidden-msg, [data-cursor]{ cursor: pointer; }
+
+    /* ===== PORTAL — adjust for narrow viewport ===== */
+    .scroll-driver{ height: 280vh; }
+    .portal-stage svg{ height: 100%; }
+    /* Text is in viewBox 1600x900 — on mobile we let SVG scale via xMidYMid slice
+       which keeps it centered. Reduce text size relative to viewport */
+    #zoomTarget text{
+      font-size: 200px !important;
+      letter-spacing: 4 !important;
+    }
+
+    /* ===== INTRO UI ===== */
+    .intro-ui{ padding: 3vh 5vw; }
+    .top-row{ flex-direction: column; gap: 12px; align-items: center; }
+    .ornament .line{ width: 40px; }
+    .ornament .micro, .top-row .micro{ font-size: 9px; letter-spacing: 0.3em; }
+    .center-cue h2{ font-size: clamp(24px, 7vw, 36px); }
+    .center-cue .sub{ font-size: 15px; }
+
+    /* ===== HERO REVEAL ===== */
+    .reveal-hero{
+      grid-template-columns: 1fr; gap: 50px;
+      padding: 80px 6vw 80px;
+      min-height: auto;
+    }
+    .reveal-left h1{
+      font-size: clamp(44px, 11vw, 64px);
+      line-height: 0.95;
+      margin-bottom: 24px;
+    }
+    .reveal-left p.lead{
+      font-size: 17px; line-height: 1.65; margin-bottom: 32px;
+      max-width: 100%;
+    }
+    .reveal-left .eyebrow{ margin-bottom: 24px; }
+    .reveal-left .eyebrow .line{ width: 30px; }
+    .btn-row{ gap: 12px; }
+    .btn{
+      padding: 14px 24px; font-size: 13px;
+      letter-spacing: 0.12em;
+    }
+    .reveal-right{ max-width: 340px; margin: 0 auto; width: 100%; }
+    .frame-card{ padding: 20px; }
+    .frame-meta .lhs h3{ font-size: 24px; }
+    .frame-meta .lhs span{ font-size: 13px; }
+    .frame-meta .rhs .num{ font-size: 30px; }
+
+    /* ===== STORY ===== */
+    .story{ padding: 100px 6vw; }
+    .story-header{ margin-bottom: 70px; }
+    .story-header h2{ font-size: clamp(38px, 9vw, 56px); }
+    .story-header p{ font-size: 16px; padding: 0 4vw; }
+
+    /* Timeline becomes left-rail layout */
+    .timeline::before{ left: 24px; }
+    .chapter{
+      grid-template-columns: 50px 1fr !important;
+      gap: 20px;
+      margin-bottom: 70px;
+      align-items: flex-start;
+    }
+    .chapter-node{
+      width: 48px; height: 48px;
+      box-shadow: 0 0 0 6px var(--ink), 0 0 30px rgba(212, 165, 116, 0.3);
+      order: 1 !important;
+      margin-top: 8px;
+    }
+    .chapter-node svg{ width: 22px; height: 22px; }
+    .chapter-text,
+    .chapter:nth-child(even) .chapter-text{
+      order: 2 !important;
+      text-align: left !important;
+    }
+    .chapter-text .year{ font-size: 10px; letter-spacing: 0.3em; margin-bottom: 12px; }
+    .chapter-text h3{ font-size: 28px; margin-bottom: 14px; line-height: 1.1; }
+    .chapter-text p{ font-size: 15px; line-height: 1.7; }
+    /* Show small inline illustration above text on mobile */
+    .chapter-art{
+      display: flex !important;
+      order: 3 !important;
+      grid-column: 2;
+      max-width: 100%;
+      aspect-ratio: 16/10;
+      padding: 16px;
+      margin-top: 20px;
+    }
+    .chapter-art svg{ width: 60%; height: 100%; }
+
+    /* ===== POEM ===== */
+    .poem-section{ padding: 100px 6vw; }
+    .poem-wrap h2{ font-size: clamp(32px, 8vw, 44px); margin-bottom: 40px; }
+    .poem-body{ font-size: 18px; line-height: 1.85; }
+    .poem-body .stanza{ margin-bottom: 24px; }
+    .poem-body .signature{ font-size: 16px; margin-top: 32px; }
+    .poem-wrap .ornament-top, .poem-wrap .ornament-bottom{ gap: 10px; }
+    .poem-wrap .ornament-top .line, .poem-wrap .ornament-bottom .line{ width: 40px; }
+
+    /* ===== SCRATCH CARDS ===== */
+    .scratch-section{ padding: 100px 6vw; }
+    .scratch-header{ margin-bottom: 60px; }
+    .scratch-header h2{ font-size: clamp(36px, 9vw, 52px); }
+    .scratch-header p{ font-size: 15px; }
+    .scratch-grid{ grid-template-columns: 1fr; gap: 20px; max-width: 420px; margin: 0 auto; }
+    .scratch-card{ aspect-ratio: 5/4; cursor: pointer; }
+    .scratch-card .reveal-content{ padding: 24px; }
+    .scratch-card .reveal-content::before{ inset: 12px; }
+    .scratch-card .reveal-content .num{ font-size: 44px; }
+    .scratch-card .reveal-content .promise-title{ font-size: 22px; }
+    .scratch-card .reveal-content .promise-body{ font-size: 14px; line-height: 1.55; }
+    .scratch-overlay-label .icon{ width: 36px; height: 36px; }
+    .scratch-overlay-label h4{ font-size: 22px; }
+
+    /* ===== PROPOSAL ===== */
+    .proposal{ padding: 80px 5vw; }
+    .proposal-card{
+      padding: 50px 24px;
+    }
+    .proposal-card::before{ inset: 10px; }
+    .proposal-card .ring-art{ width: 70px; height: 70px; margin-bottom: 24px; }
+    .proposal-card h2{ font-size: clamp(40px, 11vw, 64px); margin-bottom: 22px; }
+    .proposal-card .question{ font-size: clamp(24px, 6.5vw, 34px); margin-bottom: 30px; }
+    .proposal-card p{ font-size: 16px; line-height: 1.7; margin-bottom: 32px; }
+
+    .answer-buttons{ flex-direction: column; gap: 14px; }
+    .btn-yes{
+      padding: 18px 40px; font-size: 18px;
+      letter-spacing: 0.18em; width: 100%; max-width: 320px;
+    }
+    .btn-no{
+      padding: 14px 32px; font-size: 14px;
+      width: auto; min-width: 160px;
+    }
+
+    /* ===== HIDDEN MESSAGES — repositioned tooltips ===== */
+    .hidden-msg{ width: 28px; height: 28px; }
+    .hidden-msg .tooltip{
+      font-size: 13px;
+      padding: 10px 14px;
+      max-width: 220px;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.4;
+    }
+    /* Move tooltips that would overflow on right side */
+    .hidden-msg[style*="right: 0"] .tooltip,
+    .hidden-msg[style*="right: 6"] .tooltip,
+    .hidden-msg[style*="right: 10"] .tooltip{
+      left: auto; right: 0; transform: translateX(0) translateY(8px);
+    }
+    .hidden-msg[style*="right: 0"]:hover .tooltip,
+    .hidden-msg[style*="right: 6"]:hover .tooltip,
+    .hidden-msg[style*="right: 10"]:hover .tooltip,
+    .hidden-msg[style*="right: 0"].active .tooltip,
+    .hidden-msg[style*="right: 6"].active .tooltip,
+    .hidden-msg[style*="right: 10"].active .tooltip{
+      transform: translateX(0) translateY(0);
+    }
+    .hidden-msg[style*="left: 8"] .tooltip{
+      left: 0; transform: translateX(0) translateY(8px);
+    }
+    .hidden-msg[style*="left: 8"]:hover .tooltip,
+    .hidden-msg[style*="left: 8"].active .tooltip{
+      transform: translateX(0) translateY(0);
+    }
+
+    /* ===== CORNER ORNAMENTS ===== */
+    .corner-ornament{ width: 40px; height: 40px; }
+    .corner-ornament.tl{ top: 12px; left: 12px; }
+
+    /* ===== SIGNOFF ===== */
+    .signoff{ padding: 70px 5vw 60px; }
+    .signoff p{ font-size: 18px; }
+
+    /* ===== YES OVERLAY ===== */
+    .yes-overlay h1{ font-size: clamp(64px, 18vw, 120px); margin-bottom: 24px; }
+    .yes-overlay .heartrate{ font-size: 22px; }
+    .yes-overlay .reset{ padding: 12px 24px; font-size: 12px; }
+  }
+
+  /* ===== EXTRA SMALL — under 400px ===== */
+  @media (max-width: 400px){
+    .reveal-hero{ padding: 70px 5vw 60px; }
+    .reveal-left h1{ font-size: 40px; }
+    .reveal-left p.lead{ font-size: 16px; }
+    .btn-row{ flex-direction: column; align-items: stretch; }
+    .btn{ width: 100%; text-align: center; }
+    .frame-card{ padding: 16px; }
+    .chapter-text h3{ font-size: 24px; }
+    .poem-body{ font-size: 17px; }
+    .proposal-card{ padding: 40px 20px; }
+    .proposal-card h2{ font-size: 44px; }
+    .proposal-card .question{ font-size: 26px; }
+    .scratch-overlay-label h4{ font-size: 19px; }
+    .hidden-msg{ width: 24px; height: 24px; }
+  }
+
+  /* ===== LANDSCAPE PHONE ===== */
+  @media (max-width: 880px) and (orientation: landscape) and (max-height: 500px){
+    .scroll-driver{ height: 240vh; }
+    .center-cue h2{ font-size: 22px; }
+    .reveal-hero{ padding: 60px 5vw; }
+  }
+
+  /* ===== TOUCH DEVICES — works on any screen size =====
+     Definitive detection of touch devices using the W3C-standard pointer query.
+     This catches ALL touch screens regardless of width — bulletproof for iPhones. */
+  @media (hover: none) and (pointer: coarse) {
+    /* Force-remove canvas — no rendering, no event interception */
+    .scratch-canvas{
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    /* Cover becomes the entire tappable surface */
+    .scratch-cover{
+      background: linear-gradient(135deg, #6b1320, #4a0d14 60%, #2a0810) !important;
+      cursor: pointer !important;
+    }
+    .scratch-cover::before{
+      content: '' !important; position: absolute !important; inset: 16px !important;
+      border: 1px solid rgba(212, 165, 116, 0.3) !important;
+      border-radius: 2px !important; pointer-events: none !important;
+    }
+    .scratch-cover::after{
+      content: '' !important; position: absolute !important; inset: 0 !important;
+      background: radial-gradient(circle at center, rgba(212, 165, 116, 0.15), transparent 60%) !important;
+      animation: tapPulse 2.4s ease-in-out infinite !important;
+      pointer-events: none !important;
+    }
+    .scratch-card{ cursor: pointer !important; }
+    /* When revealed, GUARANTEED to vanish */
+    .scratch-card.revealed .scratch-cover,
+    .scratch-card.revealed .scratch-canvas,
+    .scratch-card.revealed .scratch-overlay-label{
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  }
+  @keyframes tapPulse{
+    0%, 100%{ opacity: 0.4; transform: scale(0.95); }
+    50%{ opacity: 0.8; transform: scale(1.02); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ GRAIN ============ -->
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ MUSIC PLAYER ============ -->
+<button class="music-toggle" id="musicToggle" aria-label="Play music" data-cursor="hover">
+  <span class="wave-ring"></span>
+  <span class="wave-ring"></span>
+  <span class="wave-ring"></span>
+  <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M8 5v14l11-7z"/>
+  </svg>
+  <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+  </svg>
+</button>
+<div class="music-tooltip" id="musicTooltip">♡ tap to play our song</div>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="tum-se-hi.mp3" type="audio/mpeg">
+</audio>
+
+
+<!-- ============ CURSOR ============ -->
+<div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+<div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+<!-- ============ PROGRESS ============ -->
+<div class="progress" aria-hidden="true">
+  <div class="progress-fill" id="progressFill"></div>
+</div>
+
+<!-- ============ SCROLL DRIVER + PORTAL ============ -->
+<div class="scroll-driver" id="scrollDriver">
+  <div class="portal-stage" id="portalStage">
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <mask id="portalMask">
+          <rect width="100%" height="100%" fill="white"/>
+          <g id="zoomTarget" transform-origin="800 450">
+            <text x="800" y="500" text-anchor="middle"
+                  font-family="Italiana, serif" font-size="280" fill="black" letter-spacing="6">NIKITA</text>
+          </g>
+        </mask>
+        <radialGradient id="portalGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#1a0608"/>
+          <stop offset="60%" stop-color="#0c0405"/>
+          <stop offset="100%" stop-color="#000"/>
+        </radialGradient>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#portalGlow)" mask="url(#portalMask)"/>
+    </svg>
+
+    <!-- Intro UI overlay -->
+    <div class="intro-ui" id="introUi">
+      <div class="top-row">
+        <div class="ornament">
+          <div class="diamond"></div>
+          <span class="micro">Est. 2018 — Forever</span>
+        </div>
+        <div class="ornament">
+          <span class="micro">A private letter</span>
+          <div class="diamond"></div>
+        </div>
+      </div>
+
+      <div class="center-cue">
+        <div class="micro eyebrow">For her eyes only</div>
+        <h2>Seven years.<br/>One question.</h2>
+        <div class="sub">— and a name that means everything</div>
+      </div>
+
+      <div class="bottom-row">
+        <div class="micro">Scroll to unveil</div>
+        <div class="mouse"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HIDDEN PAGE ============ -->
+<main class="hidden-page" id="hiddenPage">
+
+  <!-- Corner ornaments -->
+  <svg class="corner-ornament tl" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="0.5">
+    <path d="M2 30 Q 2 2, 30 2 M 2 50 Q 2 2, 50 2 M 2 12 L 12 2" stroke="#d4a574"/>
+    <circle cx="14" cy="14" r="2" fill="#d4a574"/>
+  </svg>
+
+  <!-- ============ HERO REVEAL ============ -->
+  <section class="reveal-hero">
+    <div class="reveal-left">
+      <div class="eyebrow">
+        <div class="line"></div>
+        <span class="micro">A letter, sealed in maroon</span>
+      </div>
+      <h1>
+        For my <em>Nikita</em>,<br/>
+        <span class="line2">my forever.</span>
+      </h1>
+      <p class="lead">
+        Seven years of laughter, late-night calls, and small Tuesdays that
+        somehow became the best days of my life. There's a question waiting at the end
+        of this page — but first, <em>walk with me through us.</em>
+      </p>
+      <div class="btn-row">
+        <button class="btn btn-gold" onclick="document.getElementById('proposal').scrollIntoView({behavior:'smooth'})" data-cursor="hover">
+          Skip to the Question
+        </button>
+        <button class="btn btn-ghost" onclick="document.getElementById('story').scrollIntoView({behavior:'smooth'})" data-cursor="hover">
+          Begin the Story
+        </button>
+      </div>
+    </div>
+
+    <div class="reveal-right">
+      <div class="frame-card">
+        <div class="frame-inner">
+          <!-- Two silhouettes illustration -->
+          <svg viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="silG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#e8c896"/>
+                <stop offset="100%" stop-color="#8b1e2b"/>
+              </linearGradient>
+            </defs>
+            <!-- Moon behind -->
+            <circle cx="100" cy="80" r="55" fill="#4a0d14" opacity="0.5"/>
+            <circle cx="100" cy="80" r="48" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.4"/>
+            <!-- Two figures facing each other -->
+            <!-- Him -->
+            <g fill="url(#silG)">
+              <circle cx="72" cy="92" r="14"/>
+              <path d="M50 230 Q 50 130, 72 110 Q 92 130, 92 230 Z"/>
+            </g>
+            <!-- Her -->
+            <g fill="url(#silG)">
+              <circle cx="128" cy="92" r="13"/>
+              <!-- hair flow -->
+              <path d="M115 88 Q 110 100, 115 120 Q 120 130, 128 130 Q 138 130, 142 118 Q 145 100, 141 88" opacity="0.6"/>
+              <path d="M108 230 Q 108 135, 128 112 Q 150 130, 150 230 Z"/>
+            </g>
+            <!-- ring of light between them -->
+            <circle cx="100" cy="120" r="3" fill="#e8c896"/>
+            <circle cx="100" cy="120" r="8" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.7"/>
+            <circle cx="100" cy="120" r="14" fill="none" stroke="#d4a574" stroke-width="0.3" opacity="0.4"/>
+          </svg>
+        </div>
+        <div class="frame-meta">
+          <div class="lhs">
+            <h3>Us</h3>
+            <span>a portrait in maroon</span>
+          </div>
+          <div class="rhs">
+            <div class="num">07</div>
+            <div class="micro">Years</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden message -->
+      <div class="hidden-msg" style="top: 5%; right: 0%;" data-cursor="hover">
+        <svg class="heart" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/>
+        </svg>
+        <div class="tooltip">You are my favorite hello and my hardest goodbye</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STORY TIMELINE ============ -->
+  <section class="story" id="story">
+    <div class="story-header">
+      <div class="eyebrow">
+        <div class="line"></div>
+        <span class="micro">Chapter I — Our Story</span>
+        <div class="line"></div>
+      </div>
+      <h2>How we became <em>us</em></h2>
+      <p>From a quiet hello to a love that asked no permission — here is the long way home, told in maroon.</p>
+    </div>
+
+    <div class="timeline" id="timeline">
+
+      <!-- Chapter 1 -->
+      <div class="chapter">
+        <div class="chapter-text">
+          <div class="year">CHAPTER 01 — 2018</div>
+          <h3>Two strangers, <em>one bench</em></h3>
+          <p>
+            Before we were anything, we were friends — the easy kind. The kind that finishes
+            each other's sentences and laughs at the same nothing. I didn't know it yet,
+            but the best part of every day had already started having your name on it.
+          </p>
+        </div>
+
+        <div class="chapter-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/></svg>
+        </div>
+
+        <div class="chapter-art">
+          <!-- Two cups of chai illustration -->
+          <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Steam -->
+            <path d="M70 50 Q 65 40, 70 30 Q 75 20, 70 10" stroke="#d4a574" stroke-width="1" opacity="0.5" fill="none"/>
+            <path d="M85 50 Q 80 40, 85 30 Q 90 20, 85 10" stroke="#d4a574" stroke-width="1" opacity="0.4" fill="none"/>
+            <path d="M120 50 Q 115 40, 120 30 Q 125 20, 120 10" stroke="#d4a574" stroke-width="1" opacity="0.5" fill="none"/>
+            <path d="M135 50 Q 130 40, 135 30 Q 140 20, 135 10" stroke="#d4a574" stroke-width="1" opacity="0.4" fill="none"/>
+            <!-- Cup 1 -->
+            <ellipse cx="78" cy="60" rx="22" ry="6" fill="#8b1e2b"/>
+            <path d="M56 60 L 60 130 Q 60 145, 78 145 Q 96 145, 96 130 L 100 60 Z" fill="#6b1320" stroke="#d4a574" stroke-width="0.8"/>
+            <ellipse cx="78" cy="62" rx="18" ry="4" fill="#4a0d14"/>
+            <!-- handle -->
+            <path d="M100 80 Q 115 90, 100 110" stroke="#d4a574" stroke-width="1.5" fill="none"/>
+            <!-- Cup 2 -->
+            <ellipse cx="128" cy="65" rx="20" ry="5" fill="#8b1e2b"/>
+            <path d="M108 65 L 112 130 Q 112 143, 128 143 Q 144 143, 144 130 L 148 65 Z" fill="#6b1320" stroke="#d4a574" stroke-width="0.8"/>
+            <ellipse cx="128" cy="67" rx="16" ry="3" fill="#4a0d14"/>
+            <path d="M148 82 Q 162 92, 148 110" stroke="#d4a574" stroke-width="1.5" fill="none"/>
+            <!-- saucer -->
+            <ellipse cx="103" cy="155" rx="80" ry="8" fill="none" stroke="#d4a574" stroke-width="0.6"/>
+            <!-- decorative star -->
+            <g fill="#d4a574" opacity="0.6">
+              <circle cx="40" cy="40" r="1.5"/>
+              <circle cx="170" cy="50" r="1"/>
+              <circle cx="180" cy="100" r="1.5"/>
+              <circle cx="20" cy="120" r="1"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Chapter 2 -->
+      <div class="chapter">
+        <div class="chapter-text">
+          <div class="year">CHAPTER 02 — The first I-love-you</div>
+          <h3>The day <em>'maybe'</em> became <em>'always'</em></h3>
+          <p>
+            Somewhere between a thousand inside jokes and one quiet confession, friendship
+            grew teeth and a heartbeat. I remember the exact texture of that evening — the
+            sky doing something gold on its way out, and you, looking at me like I was a
+            place to come home to.
+          </p>
+        </div>
+
+        <div class="chapter-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20M2 12h20" stroke-linecap="round"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+
+        <div class="chapter-art">
+          <!-- Sunset and silhouette -->
+          <svg viewBox="0 0 200 200" fill="none">
+            <defs>
+              <linearGradient id="sunsetG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4a0d14"/>
+                <stop offset="50%" stop-color="#8b1e2b"/>
+                <stop offset="100%" stop-color="#d4a574"/>
+              </linearGradient>
+            </defs>
+            <rect width="200" height="200" fill="url(#sunsetG)" opacity="0.4"/>
+            <!-- Sun -->
+            <circle cx="100" cy="120" r="28" fill="#e8c896" opacity="0.9"/>
+            <circle cx="100" cy="120" r="42" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.5"/>
+            <circle cx="100" cy="120" r="58" fill="none" stroke="#d4a574" stroke-width="0.3" opacity="0.3"/>
+            <!-- Horizon line -->
+            <line x1="0" y1="148" x2="200" y2="148" stroke="#d4a574" stroke-width="0.8" opacity="0.7"/>
+            <!-- Reflection -->
+            <ellipse cx="100" cy="155" rx="20" ry="2" fill="#e8c896" opacity="0.6"/>
+            <ellipse cx="100" cy="165" rx="14" ry="1" fill="#e8c896" opacity="0.4"/>
+            <!-- Birds -->
+            <path d="M40 60 Q 45 56, 50 60 Q 55 56, 60 60" stroke="#0c0405" stroke-width="1" fill="none"/>
+            <path d="M140 80 Q 145 76, 150 80 Q 155 76, 160 80" stroke="#0c0405" stroke-width="1" fill="none"/>
+            <!-- ground/figures -->
+            <path d="M0 148 L 200 148 L 200 200 L 0 200 Z" fill="#2a0810"/>
+            <!-- two figures from behind -->
+            <ellipse cx="85" cy="175" rx="8" ry="4" fill="#0c0405"/>
+            <path d="M77 175 L 78 195 L 92 195 L 93 175 Z" fill="#0c0405"/>
+            <ellipse cx="115" cy="175" rx="8" ry="4" fill="#0c0405"/>
+            <path d="M107 175 L 108 195 L 122 195 L 123 175 Z" fill="#0c0405"/>
+            <!-- holding hands hint -->
+            <line x1="93" y1="180" x2="107" y2="180" stroke="#d4a574" stroke-width="0.8"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Chapter 3 -->
+      <div class="chapter">
+        <div class="chapter-text">
+          <div class="year">CHAPTER 03 — Through the storms</div>
+          <h3>You stayed when I was <em>a difficult weather</em></h3>
+          <p>
+            We had years that tested whether love was a verb. You picked it every time.
+            Through exam stress, family pressure, distance, my worst moods, my softest
+            tears — you kept choosing the harder, gentler thing. You taught me that being
+            loved well is being loved on the bad days.
+          </p>
+        </div>
+
+        <div class="chapter-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 7h7v7"/></svg>
+        </div>
+
+        <div class="chapter-art">
+          <!-- Umbrella under rain -->
+          <svg viewBox="0 0 200 200">
+            <!-- rain -->
+            <g stroke="#d4a574" stroke-width="0.8" opacity="0.5">
+              <line x1="20" y1="20" x2="14" y2="35"/>
+              <line x1="50" y1="10" x2="44" y2="25"/>
+              <line x1="80" y1="20" x2="74" y2="35"/>
+              <line x1="160" y1="15" x2="154" y2="30"/>
+              <line x1="180" y1="40" x2="174" y2="55"/>
+              <line x1="30" y1="50" x2="24" y2="65"/>
+              <line x1="170" y1="70" x2="164" y2="85"/>
+            </g>
+            <!-- umbrella -->
+            <path d="M50 90 Q 100 50, 150 90 Z" fill="#8b1e2b" stroke="#d4a574" stroke-width="0.8"/>
+            <path d="M50 90 Q 60 75, 70 90 Z" fill="#6b1320"/>
+            <path d="M70 90 Q 85 70, 100 90 Z" fill="#8b1e2b"/>
+            <path d="M100 90 Q 115 70, 130 90 Z" fill="#6b1320"/>
+            <path d="M130 90 Q 140 75, 150 90 Z" fill="#8b1e2b"/>
+            <line x1="100" y1="55" x2="100" y2="170" stroke="#d4a574" stroke-width="1.2"/>
+            <path d="M100 170 Q 95 175, 100 180 Q 105 175, 100 170" fill="#d4a574"/>
+            <!-- two figures under -->
+            <ellipse cx="86" cy="130" rx="6" ry="3" fill="#0c0405"/>
+            <path d="M80 130 L 82 165 L 90 165 L 92 130 Z" fill="#0c0405"/>
+            <ellipse cx="114" cy="130" rx="6" ry="3" fill="#0c0405"/>
+            <path d="M108 130 L 110 165 L 118 165 L 120 130 Z" fill="#0c0405"/>
+            <!-- ground -->
+            <line x1="20" y1="180" x2="180" y2="180" stroke="#d4a574" stroke-width="0.6" opacity="0.6"/>
+            <!-- puddle -->
+            <ellipse cx="100" cy="183" rx="40" ry="3" fill="none" stroke="#d4a574" stroke-width="0.4" opacity="0.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Chapter 4 -->
+      <div class="chapter">
+        <div class="chapter-text">
+          <div class="year">CHAPTER 04 — Today</div>
+          <h3>And here we are, <em>at the soft part</em></h3>
+          <p>
+            Seven years on, and you are still the first person I want to tell everything
+            to. The good news, the bad jokes, the quiet 3am thoughts that have nowhere
+            else to go. You are my best friend, my girlfriend, my future wife —
+            my <em>everything</em>, in every order, in every language we share.
+          </p>
+        </div>
+
+        <div class="chapter-node">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+
+        <div class="chapter-art">
+          <!-- crown / promise illustration -->
+          <svg viewBox="0 0 200 200">
+            <!-- decorative arch -->
+            <path d="M40 130 Q 100 30, 160 130" fill="none" stroke="#d4a574" stroke-width="1" opacity="0.6"/>
+            <path d="M50 135 Q 100 50, 150 135" fill="none" stroke="#d4a574" stroke-width="0.5" opacity="0.4"/>
+            <!-- crown -->
+            <path d="M70 100 L 80 75 L 90 95 L 100 65 L 110 95 L 120 75 L 130 100 L 130 115 L 70 115 Z"
+                  fill="#8b1e2b" stroke="#d4a574" stroke-width="0.8"/>
+            <rect x="68" y="115" width="64" height="8" fill="#6b1320" stroke="#d4a574" stroke-width="0.6"/>
+            <!-- jewels -->
+            <circle cx="80" cy="78" r="2" fill="#e8c896"/>
+            <circle cx="100" cy="68" r="3" fill="#e8c896"/>
+            <circle cx="120" cy="78" r="2" fill="#e8c896"/>
+            <circle cx="100" cy="119" r="2" fill="#e8c896"/>
+            <!-- pedestal -->
+            <rect x="60" y="130" width="80" height="6" fill="#4a0d14" stroke="#d4a574" stroke-width="0.4"/>
+            <rect x="55" y="136" width="90" height="4" fill="#2a0810" stroke="#d4a574" stroke-width="0.4"/>
+            <!-- caption -->
+            <text x="100" y="170" text-anchor="middle" font-family="Italiana" font-size="10" fill="#d4a574" letter-spacing="2">PRINCESS</text>
+            <text x="100" y="184" text-anchor="middle" font-family="JetBrains Mono" font-size="6" fill="#d4a574" opacity="0.7" letter-spacing="3">FOREVER &amp; ALWAYS</text>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Hidden messages floating in story -->
+    <div class="hidden-msg" style="top: 30%; left: 8%;" data-cursor="hover">
+      <svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/></svg>
+      <div class="tooltip">तू माझी आहेस — and that has been the only certainty I needed</div>
+    </div>
+    <div class="hidden-msg" style="top: 60%; right: 6%;" data-cursor="hover">
+      <svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/></svg>
+      <div class="tooltip">Every chai I drink alone, I drink half of yours too</div>
+    </div>
+
+  </section>
+
+  <!-- ============ POEM ============ -->
+  <section class="poem-section">
+    <div class="poem-wrap">
+      <div class="ornament-top">
+        <div class="line"></div>
+        <span class="micro">Chapter II — A Poem for You</span>
+        <div class="line"></div>
+      </div>
+
+      <h2>If forever <em>had a name,</em> it would be yours.</h2>
+
+      <div class="poem-body">
+        <div class="stanza">
+          I did not fall, the way the songs say falling is —<br/>
+          I <em>walked</em> into you, slowly, the way evening walks into a room,<br/>
+          one quiet shade at a time, until the light was gone<br/>
+          and only your voice was left, and that was enough.
+        </div>
+
+        <div class="stanza">
+          Seven years is not a long time, and it is also a whole life.<br/>
+          We grew up inside each other's sentences.<br/>
+          You learned the weather of my silences.<br/>
+          I learned the geography of your smile.
+        </div>
+
+        <div class="stanza">
+          I want the unimportant Wednesdays.<br/>
+          I want the burnt toast and the half-finished tea.<br/>
+          I want every version of you — the morning one, the tired one,<br/>
+          the one who laughs too loud at her own joke before the punchline.
+        </div>
+
+        <div class="stanza">
+          So if forever needs a paperwork,<br/>
+          let mine say <em>Nikita</em>.<br/>
+          Let it say <em>her</em> in every blank.<br/>
+          Let it say <em>yes</em> before any question is asked.
+        </div>
+
+        <div class="signature">— yours, the long way and the short, Anuj</div>
+      </div>
+
+      <div class="ornament-bottom">
+        <div class="line"></div>
+        <span class="micro">— end of poem —</span>
+        <div class="line"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SCRATCH PROMISES ============ -->
+  <section class="scratch-section">
+    <div class="scratch-header">
+      <div class="eyebrow">
+        <div class="line"></div>
+        <span class="micro">Chapter III — Six Promises</span>
+        <div class="line"></div>
+      </div>
+      <h2>Scratch to <em>uncover</em></h2>
+      <p>Six small vows, hidden under maroon. Each one is for the rest of our days. Drag your finger across to reveal them.</p>
+    </div>
+
+    <div class="scratch-grid" id="scratchGrid">
+      <!-- Cards generated by JS -->
+    </div>
+  </section>
+
+  <!-- ============ FINAL PROPOSAL ============ -->
+  <section class="proposal" id="proposal">
+    <div class="proposal-card">
+      <svg class="ring-art" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="62" r="22" stroke="currentColor" stroke-width="2"/>
+        <path d="M40 40 L 50 18 L 60 40 Z" fill="currentColor"/>
+        <circle cx="50" cy="22" r="4" fill="#4a0d14" stroke="currentColor" stroke-width="1"/>
+        <!-- sparkle -->
+        <path d="M75 30 L 77 36 L 83 38 L 77 40 L 75 46 L 73 40 L 67 38 L 73 36 Z" fill="currentColor" opacity="0.7"/>
+        <path d="M22 50 L 23 53 L 26 54 L 23 55 L 22 58 L 21 55 L 18 54 L 21 53 Z" fill="currentColor" opacity="0.5"/>
+      </svg>
+
+      <div class="micro eyebrow">— and so, the question —</div>
+      <h2>Nikita,<br/><em>my forever,</em></h2>
+
+      <p>
+        You have been my best friend, my girlfriend, my home, my person. You are the only
+        friend I need, the only love I will choose, the only name I want at the end of
+        every sentence about my life. I promise to keep you like a princess — every
+        ordinary day, in every ordinary way that quietly adds up to a kingdom.
+      </p>
+
+      <div class="question">Will you marry me?</div>
+
+      <div class="answer-buttons">
+        <button class="btn-yes" id="btnYes" data-cursor="hover">Yes, forever</button>
+        <button class="btn-no" id="btnNo" data-cursor="hover">not yet</button>
+      </div>
+    </div>
+
+    <!-- Hidden messages -->
+    <div class="hidden-msg" style="top: 15%; left: 8%;" data-cursor="hover">
+      <svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/></svg>
+      <div class="tooltip">I have rehearsed this in my head a thousand times</div>
+    </div>
+    <div class="hidden-msg" style="bottom: 18%; right: 10%;" data-cursor="hover">
+      <svg class="heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/></svg>
+      <div class="tooltip">There is no version of my life that is not also yours</div>
+    </div>
+  </section>
+
+  <!-- ============ SIGNOFF ============ -->
+  <footer class="signoff">
+    <div class="ornament">
+      <div class="line"></div>
+      <div class="diamond"></div>
+      <div class="line"></div>
+    </div>
+    <p>Yours, in this life and any other.</p>
+    <div class="micro">— A &amp; N · est. 2018 · forever after —</div>
+  </footer>
+
+</main>
+
+<!-- ============ YES OVERLAY ============ -->
+<div class="yes-overlay" id="yesOverlay">
+  <div class="yes-overlay-inner">
+    <h1><em>Yes,</em><br/>forever.</h1>
+    <div class="heartrate">— and so it begins. —</div>
+    <button class="reset" onclick="document.getElementById('yesOverlay').classList.remove('show')">close</button>
+  </div>
+</div>
+
+<script>
+/* ============ CUSTOM CURSOR ============ */
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%,-50%)`;
+});
+function rafRing(){
+  ringX += (mouseX - ringX) * 0.18;
+  ringY += (mouseY - ringY) * 0.18;
+  cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%,-50%)`;
+  requestAnimationFrame(rafRing);
+}
+rafRing();
+
+document.addEventListener('mouseover', e => {
+  if (e.target.closest('[data-cursor="hover"], button, a, .scratch-canvas')) {
+    cursorRing.classList.add('expand');
+  } else {
+    cursorRing.classList.remove('expand');
+  }
+});
+
+/* ============ MUSIC TOGGLE ============ */
+const musicToggle = document.getElementById('musicToggle');
+const bgMusic = document.getElementById('bgMusic');
+const musicTooltip = document.getElementById('musicTooltip');
+
+// Background volume — kept low so it never competes with reading
+const BG_VOLUME = 0.18;       // ~18% — soft background presence
+const CLIMAX_VOLUME = 0.10;   // dim further during the "yes" moment
+
+let musicStarted = false;
+let userPaused = false; // tracks if user manually paused — don't auto-resume
+
+// Smooth fade-in volume
+function fadeIn(audio, target = BG_VOLUME, duration = 2500){
+  audio.volume = 0;
+  const start = performance.now();
+  function step(now){
+    const t = Math.min(1, (now - start) / duration);
+    // ease-in-out cubic for a soft entrance
+    const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    audio.volume = target * eased;
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function fadeOut(audio, duration = 800){
+  const startVol = audio.volume;
+  const start = performance.now();
+  function step(now){
+    const t = Math.min(1, (now - start) / duration);
+    audio.volume = startVol * (1 - t);
+    if (t < 1) requestAnimationFrame(step);
+    else audio.pause();
+  }
+  requestAnimationFrame(step);
+}
+function fadeTo(audio, target, duration = 1200){
+  const startVol = audio.volume;
+  const start = performance.now();
+  function step(now){
+    const t = Math.min(1, (now - start) / duration);
+    audio.volume = startVol + (target - startVol) * t;
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// Update toggle UI to reflect current state
+function setPlayingUI(isPlaying){
+  if (isPlaying){
+    musicToggle.classList.add('playing');
+    musicToggle.setAttribute('aria-label', 'Pause music');
+  } else {
+    musicToggle.classList.remove('playing');
+    musicToggle.setAttribute('aria-label', 'Play music');
+  }
+}
+
+// Toggle button handler (manual control)
+musicToggle.addEventListener('click', () => {
+  musicTooltip.classList.remove('show');
+  if (bgMusic.paused){
+    userPaused = false;
+    const playPromise = bgMusic.play();
+    if (playPromise !== undefined){
+      playPromise.then(() => {
+        setPlayingUI(true);
+        fadeIn(bgMusic);
+        musicStarted = true;
+      }).catch(err => {
+        console.warn('Playback failed:', err);
+        musicTooltip.textContent = "Couldn't load music — that's okay ♡";
+        musicTooltip.classList.add('show');
+        setTimeout(() => musicTooltip.classList.remove('show'), 4000);
+      });
+    }
+  } else {
+    userPaused = true;
+    setPlayingUI(false);
+    fadeOut(bgMusic);
+  }
+});
+
+/* ============ AUTO-START MUSIC ON SCROLL ============ */
+// Goal: music feels like it just turns on as Nikita scrolls down.
+//
+// Reality: iOS Safari and most mobile browsers REQUIRE a user gesture
+// (tap/click) to play audio with sound. Pure scroll usually fails on iOS,
+// works on Android Chrome.
+//
+// Strategy — multi-layered to feel as automatic as possible:
+//   1. PRIMING: On the very first touch ANYWHERE (before scrolling), we
+//      attempt a tiny muted play. iOS counts this as user-granted permission
+//      for the audio element, even if we immediately pause it.
+//   2. SCROLL TRIGGER: As soon as she scrolls past the hero, we unmute and
+//      play. Because we already primed it, iOS allows this.
+//   3. FALLBACK: If priming didn't happen (e.g. she scrolled with a finger
+//      gesture that didn't register as touch), the very next tap on anything
+//      kicks it off.
+//   4. LAST RESORT: Gold ♡ button is always there to manually start.
+
+let primed = false;          // Has audio been "unlocked" by a user gesture?
+let scrollPastHero = false;  // Has she scrolled past the curtain?
+let musicAutoStarted = false;
+
+// Step 1: Prime the audio element on FIRST touch/click (this satisfies
+// iOS user-gesture requirement). We play muted briefly to unlock.
+function primeAudio(){
+  if (primed || musicStarted) return;
+  primed = true;
+
+  // Save original state
+  const wasMuted = bgMusic.muted;
+  bgMusic.muted = true;
+  bgMusic.volume = 0;
+
+  const p = bgMusic.play();
+  if (p !== undefined){
+    p.then(() => {
+      // Successfully primed — pause immediately, audio is now unlocked
+      bgMusic.pause();
+      bgMusic.currentTime = 0;
+      bgMusic.muted = wasMuted;
+      // If she's already scrolled past hero, start playing now
+      if (scrollPastHero) startMusic();
+    }).catch(() => {
+      // Priming failed — reset so we can try again
+      primed = false;
+      bgMusic.muted = wasMuted;
+    });
+  }
+}
+
+// Step 2: The actual play with fade-in (called once primed AND past hero)
+function startMusic(){
+  if (musicAutoStarted || musicStarted || userPaused) return;
+  musicAutoStarted = true;
+
+  bgMusic.muted = false;
+  const p = bgMusic.play();
+  if (p !== undefined){
+    p.then(() => {
+      setPlayingUI(true);
+      fadeIn(bgMusic, BG_VOLUME, 4000);
+      musicStarted = true;
+      musicTooltip.textContent = "♡ playing softly";
+      musicTooltip.classList.add('show');
+      setTimeout(() => musicTooltip.classList.remove('show'), 2800);
+    }).catch(() => {
+      // Still blocked — reset and let next gesture try
+      musicAutoStarted = false;
+      primed = false;
+      musicTooltip.textContent = "Tap ♡ or anywhere to start music";
+      musicTooltip.classList.add('show');
+      setTimeout(() => musicTooltip.classList.remove('show'), 4000);
+    });
+  }
+}
+
+// Listen for the very first user gesture to prime audio.
+// Use { once: true, capture: true } so we catch it before anything else.
+const primeEvents = ['touchstart', 'touchend', 'pointerdown', 'click', 'keydown'];
+primeEvents.forEach(evt => {
+  window.addEventListener(evt, primeAudio, { once: false, capture: true, passive: true });
+});
+
+// Watch scrolling — flag past-hero, then either start (if primed) or wait
+function checkScrollForMusic(){
+  if (scrollPastHero || musicStarted) return;
+  const driverEnd = scrollDriver.offsetTop + scrollDriver.offsetHeight;
+  // Trigger at 50% — generous, catches scrolling earlier
+  const triggerPoint = driverEnd - window.innerHeight * 0.7;
+  if (window.scrollY > triggerPoint){
+    scrollPastHero = true;
+    // Attempt to start. If primed, this works. If not, we wait for next tap.
+    if (primed){
+      startMusic();
+    } else {
+      // Try a direct play anyway — works on Android, some desktops
+      const p = bgMusic.play();
+      if (p !== undefined){
+        p.then(() => {
+          setPlayingUI(true);
+          fadeIn(bgMusic, BG_VOLUME, 4000);
+          musicStarted = true;
+          musicAutoStarted = true;
+          musicTooltip.textContent = "♡ playing softly";
+          musicTooltip.classList.add('show');
+          setTimeout(() => musicTooltip.classList.remove('show'), 2800);
+        }).catch(() => {
+          // Show a subtle nudge — next tap will succeed
+          musicTooltip.textContent = "♡ tap anywhere for music";
+          musicTooltip.classList.add('show');
+          setTimeout(() => musicTooltip.classList.remove('show'), 5000);
+        });
+      }
+    }
+  }
+}
+window.addEventListener('scroll', checkScrollForMusic, { passive: true });
+
+// On every tap after scrolling past hero, retry if music hasn't started
+function handleTap(){
+  if (musicStarted || userPaused) return;
+  if (scrollPastHero){
+    startMusic();
+  }
+}
+document.addEventListener('touchend', handleTap, { passive: true });
+document.addEventListener('click', handleTap, { passive: true });
+
+// Show a subtle hint shortly after page load so she notices the music option
+setTimeout(() => {
+  if (!musicStarted) {
+    musicTooltip.classList.add('show');
+    setTimeout(() => musicTooltip.classList.remove('show'), 4000);
+  }
+}, 2500);
+
+/* ============ PORTAL SCROLL ============ */
+const scrollDriver = document.getElementById('scrollDriver');
+const portalStage = document.getElementById('portalStage');
+const zoomTarget = document.getElementById('zoomTarget');
+const introUi = document.getElementById('introUi');
+const progressFill = document.getElementById('progressFill');
+
+function updatePortal(){
+  const rect = scrollDriver.getBoundingClientRect();
+  const total = scrollDriver.offsetHeight - window.innerHeight;
+  const scrolled = Math.max(0, -rect.top);
+  let p = Math.min(1, scrolled / total);
+
+  // cubic ease-in-out for "weighted, cinematic" feel
+  const eased = p < 0.5
+    ? 4 * p * p * p
+    : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+  // exponential scale: 1 → 220
+  const scale = Math.pow(220, eased);
+  zoomTarget.setAttribute('transform', `translate(800 450) scale(${scale}) translate(-800 -450)`);
+
+  // intro UI fade out by 20%
+  const introFade = Math.min(1, p / 0.2);
+  introUi.style.opacity = 1 - introFade;
+  introUi.style.transform = `translateY(${-introFade * 60}px)`;
+
+  // curtain fades after 85%
+  if (p > 0.85){
+    portalStage.classList.add('gone');
+  } else {
+    portalStage.classList.remove('gone');
+  }
+
+  // progress bar
+  progressFill.style.width = (p * 100) + '%';
+}
+
+window.addEventListener('scroll', updatePortal, { passive: true });
+window.addEventListener('resize', updatePortal);
+updatePortal();
+
+/* ============ TIMELINE REVEAL ============ */
+const chapters = document.querySelectorAll('.chapter');
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) en.target.classList.add('in');
+  });
+}, { threshold: 0.2 });
+chapters.forEach(c => io.observe(c));
+
+/* ============ SCRATCH CARDS ============ */
+const promises = [
+  { num: '01', title: 'I will keep you like a princess.', body: 'In the small things — the warm chai, the pulled-up blanket, the seat that always faces the view. Royalty in our ordinary days.' },
+  { num: '02', title: 'I will be your safe place.', body: 'On the heaviest days, my arms. On the loudest days, my quiet. You will never have to ask twice for soft.' },
+  { num: '03', title: 'I will choose you, daily.', body: 'Not just on the wedding day, but on the dish-washing day, the boring day, the bad-mood day. Every day, you.' },
+  { num: '04', title: 'I will grow with you.', body: 'Patiently. Slowly. In Marathi, in English, in silence. We will become better humans because we love each other.' },
+  { num: '05', title: 'I will protect your dreams.', body: 'They are not less important than mine. Whatever you want to build — I will hold the ladder, hand you the tools, cheer the loudest.' },
+  { num: '06', title: 'I will love you, ferociously, forever.', body: 'No conditions. No expiry. No version of you I will not adore. You are my only friend, best friend, girlfriend, and wife.' }
+];
+
+const scratchGrid = document.getElementById('scratchGrid');
+// Bulletproof touch detection — uses the same CSS query the stylesheet uses.
+// matchMedia returns true if the device is genuinely touch-only.
+const isMobileDevice = () => {
+  if (window.matchMedia){
+    if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) return true;
+  }
+  return window.innerWidth <= 880 || ('ontouchstart' in window && window.innerWidth <= 1024);
+};
+
+promises.forEach((p, i) => {
+  const card = document.createElement('div');
+  card.className = 'scratch-card';
+  card.innerHTML = `
+    <div class="reveal-content">
+      <div>
+        <div class="micro">Promise No.</div>
+        <div class="num">${p.num}</div>
+      </div>
+      <div>
+        <h3 class="promise-title">${p.title}</h3>
+        <p class="promise-body">${p.body}</p>
+      </div>
+    </div>
+    <div class="scratch-cover">
+      <div class="scratch-overlay-label">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/>
+        </svg>
+        <div class="micro">Promise No. ${p.num}</div>
+        <h4 class="reveal-label">Tap to reveal</h4>
+        <div class="hint">— a promise for forever —</div>
+      </div>
+      <canvas class="scratch-canvas" data-cursor="hover"></canvas>
+    </div>
+  `;
+  scratchGrid.appendChild(card);
+});
+
+// Set the right label text based on device
+function updateScratchLabels(){
+  const mobile = isMobileDevice();
+  document.querySelectorAll('.reveal-label').forEach(el => {
+    el.textContent = mobile ? 'Tap to reveal' : 'Scratch to reveal';
+  });
+}
+updateScratchLabels();
+
+/* === MOBILE: tap-to-reveal === */
+function initTapReveal(card){
+  const cover = card.querySelector('.scratch-cover');
+  if (!cover) return;
+  // Tap once anywhere on the cover to reveal
+  const reveal = (e) => {
+    e.stopPropagation();
+    card.classList.add('revealed');
+  };
+  cover.addEventListener('click', reveal);
+}
+
+/* === DESKTOP: canvas scratch === */
+function initScratchCard(card){
+  const canvas = card.querySelector('.scratch-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const rect = card.getBoundingClientRect();
+  // Use device pixel ratio for crisp rendering
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  canvas.style.width = rect.width + 'px';
+  canvas.style.height = rect.height + 'px';
+  ctx.scale(dpr, dpr);
+
+  // Paint maroon scratch surface
+  const grad = ctx.createLinearGradient(0,0,rect.width, rect.height);
+  grad.addColorStop(0, '#6b1320');
+  grad.addColorStop(0.5, '#4a0d14');
+  grad.addColorStop(1, '#2a0810');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, rect.width, rect.height);
+
+  // Add gold dust pattern
+  ctx.fillStyle = 'rgba(212, 165, 116, 0.15)';
+  for (let i = 0; i < 80; i++){
+    ctx.beginPath();
+    ctx.arc(Math.random()*rect.width, Math.random()*rect.height, Math.random()*1.5, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // Border
+  ctx.strokeStyle = 'rgba(212, 165, 116, 0.4)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(8, 8, rect.width - 16, rect.height - 16);
+
+  let isDrawing = false;
+  let lastX = 0, lastY = 0;
+
+  function getPos(e){
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
+  }
+  function scratch(x, y){
+    ctx.globalCompositeOperation = 'destination-out';
+    // Draw a line from last position for smooth scratching
+    ctx.lineWidth = 56; // generous brush
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (lastX && lastY){
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    }
+    ctx.beginPath();
+    ctx.arc(x, y, 28, 0, Math.PI*2);
+    ctx.fill();
+    lastX = x; lastY = y;
+  }
+  function checkRevealed(){
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let cleared = 0, total = 0;
+    for (let i = 3; i < data.length; i += 200){
+      total++;
+      if (data[i] < 50) cleared++;
+    }
+    const pct = cleared / total;
+    if (pct > 0.35){ card.classList.add('revealed'); }
+  }
+
+  canvas.addEventListener('mousedown', e => { isDrawing = true; lastX = 0; lastY = 0; const p = getPos(e); scratch(p.x, p.y); });
+  canvas.addEventListener('mousemove', e => { if(!isDrawing) return; const p = getPos(e); scratch(p.x, p.y); });
+  canvas.addEventListener('mouseup', () => { isDrawing = false; lastX = 0; lastY = 0; checkRevealed(); });
+  canvas.addEventListener('mouseleave', () => { if(isDrawing){ isDrawing = false; lastX = 0; lastY = 0; checkRevealed(); } });
+}
+
+function initAllCards(){
+  document.querySelectorAll('.scratch-card').forEach(card => {
+    if (card.classList.contains('revealed')) return;
+    if (isMobileDevice()){
+      initTapReveal(card);
+    } else {
+      initScratchCard(card);
+    }
+  });
+}
+
+// initialize after layout
+window.addEventListener('load', () => {
+  initAllCards();
+});
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    updateScratchLabels();
+    initAllCards();
+  }, 250);
+});
+// Re-init on orientation change explicitly
+window.addEventListener('orientationchange', () => {
+  setTimeout(() => {
+    updateScratchLabels();
+    initAllCards();
+  }, 300);
+});
+
+/* ============ YES BUTTON ============ */
+const btnYes = document.getElementById('btnYes');
+const btnNo = document.getElementById('btnNo');
+const yesOverlay = document.getElementById('yesOverlay');
+
+btnYes.addEventListener('click', () => {
+  yesOverlay.classList.add('show');
+  spawnHearts();
+  // Dim music for the intimate climax moment — let the words land
+  if (!bgMusic.paused){
+    fadeTo(bgMusic, CLIMAX_VOLUME, 1500);
+  }
+});
+
+/* ============ HIDDEN MESSAGES — tap to toggle on mobile ============ */
+document.querySelectorAll('.hidden-msg').forEach(msg => {
+  msg.addEventListener('click', (e) => {
+    e.stopPropagation();
+    // Close other open tooltips first
+    document.querySelectorAll('.hidden-msg.active').forEach(m => {
+      if (m !== msg) m.classList.remove('active');
+    });
+    msg.classList.toggle('active');
+    // Auto-close after 4 seconds
+    if (msg.classList.contains('active')){
+      setTimeout(() => msg.classList.remove('active'), 4000);
+    }
+  });
+});
+// Close tooltips when tapping elsewhere
+document.addEventListener('click', () => {
+  document.querySelectorAll('.hidden-msg.active').forEach(m => m.classList.remove('active'));
+});
+
+// playful "no" button — runs away (works on both mouse + touch)
+const isMobile = () => {
+  if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) return true;
+  return window.innerWidth <= 880;
+};
+function dodgeNo(){
+  const range = isMobile() ? 80 : 240;
+  const rangeY = isMobile() ? 50 : 80;
+  const x = (Math.random() - 0.5) * range;
+  const y = (Math.random() - 0.5) * rangeY;
+  btnNo.style.transform = `translate(${x}px, ${y}px)`;
+}
+btnNo.addEventListener('mouseenter', dodgeNo);
+btnNo.addEventListener('touchstart', (e) => {
+  e.preventDefault();
+  dodgeNo();
+}, { passive: false });
+btnNo.addEventListener('click', (e) => {
+  e.preventDefault();
+  // On mobile, just dodge; on desktop, gentle nudge
+  if (isMobile()){
+    dodgeNo();
+  } else {
+    btnNo.style.transform = `translate(${(Math.random()-0.5)*200}px, ${(Math.random()-0.5)*60}px)`;
+  }
+});
+
+/* ============ HEART CONFETTI ============ */
+function spawnHearts(){
+  const overlay = document.getElementById('yesOverlay');
+  for (let i = 0; i < 30; i++){
+    const h = document.createElement('div');
+    h.style.cssText = `
+      position:absolute; left:${Math.random()*100}%; top:${100 + Math.random()*20}%;
+      width:${10 + Math.random()*16}px; height:${10 + Math.random()*16}px;
+      color: ${Math.random() > 0.5 ? '#d4a574' : '#8b1e2b'};
+      pointer-events:none; opacity:0;
+      animation: floatUp ${4 + Math.random()*4}s ease-out forwards;
+      animation-delay: ${Math.random()*2}s;
+    `;
+    h.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7-4.5-9.5-9.5C.5 7.5 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3C21 4 23.5 7.5 21.5 11.5 19 16.5 12 21 12 21z"/></svg>`;
+    overlay.appendChild(h);
+  }
+}
+const styleSheet = document.createElement('style');
+styleSheet.textContent = `
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-110vh) rotate(${Math.random()*720 - 360}deg); opacity: 0; }
+  }
+`;
+document.head.appendChild(styleSheet);
+
+</script>
+</body>
+</html>
